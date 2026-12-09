@@ -4,7 +4,7 @@
 modules:
   # The extension set this repo shipped back when it was GNOME-only, restored
   # from the recipe as it was before the switch to COSMIC (commit 1a4649d).
-  # All five list GNOME 50 (Fedora 44's Shell) as supported.
+  # These extensions support both GNOME 50 and GNOME 51.
   #
   # AppIndicator is the one that is not cosmetic: GNOME Shell has no native
   # notification area, so without it the tray icons the shared apps rely on
@@ -15,7 +15,6 @@ modules:
       - 615 # AppIndicator and KStatusNotifierItem Support
       - 307 # Dash-to-Dock
       - 517 # Caffeine
-      - 4691 # Pip On Top
 
   # Manages the extensions above (updates, per-extension settings). GNOME-only,
   # so it stays out of common.yml.

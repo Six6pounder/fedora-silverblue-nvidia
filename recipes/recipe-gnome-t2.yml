@@ -3,7 +3,7 @@
 name: sixpounder-gnome-t2
 description: Fedora Atomic GNOME for Intel Macs with T2 hardware support.
 base-image: ghcr.io/blue-build/base-images/fedora-silverblue
-image-version: 44
+image-version: latest
 platforms:
   - linux/amd64
 modules:

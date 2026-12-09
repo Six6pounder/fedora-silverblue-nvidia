@@ -7,9 +7,11 @@ fail() {
   exit 1
 }
 
+fedora_version="$(rpm --eval '%{fedora}')"
+[[ "${fedora_version}" =~ ^[0-9]+$ ]] || fail "Invalid Fedora version: ${fedora_version}"
 mapfile -t kernels < <(rpm -q --qf '%{VERSION}-%{RELEASE}.%{ARCH}\n' kernel-core)
-[[ ${#kernels[@]} -eq 1 && "${kernels[0]}" == *.t2.fc44.x86_64 ]] || {
-  fail "Expected exactly one Fedora 44 T2 kernel; found: ${kernels[*]}"
+[[ ${#kernels[@]} -eq 1 && "${kernels[0]}" == *.t2.fc"${fedora_version}".x86_64 ]] || {
+  fail "Expected exactly one Fedora ${fedora_version} T2 kernel; found: ${kernels[*]}"
 }
 kv="${kernels[0]}"
 echo "Checking T2 kernel packages: ${kv}"

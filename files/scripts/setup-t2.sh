@@ -1,5 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
+
+# The kernel build dependencies can update libzstd without updating the
+# preinstalled zstd executable. Dracut needs the two versions to match.
+dnf5 upgrade -y zstd libzstd
+
 chmod 755 /usr/bin/sixpounder-t2-firmware
 # Override the shared desktop autostart, including an existing /etc copy after
 # a rebase; a user can still launch CoolerControl explicitly.

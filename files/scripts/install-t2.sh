@@ -7,15 +7,15 @@ if [[ ! -f /run/.containerenv && ! -f /.dockerenv ]] && \
   exit 1
 fi
 source /etc/os-release
-[[ "${ID}" == fedora && "${VERSION_ID}" == 44 && "$(rpm --eval '%{_arch}')" == x86_64 ]] || {
-  echo 'T2 images require Fedora 44 x86_64' >&2
+[[ "${ID}" == fedora && "${VERSION_ID}" =~ ^[0-9]+$ && "$(rpm --eval '%{_arch}')" == x86_64 ]] || {
+  echo 'T2 images require an x86_64 Fedora release with a numeric version' >&2
   exit 1
 }
 
 T2_REPO='copr:copr.fedorainfracloud.org:sharpenedblade:t2linux'
 kv="$(dnf5 -q repoquery --available --arch=x86_64 --repo="${T2_REPO}" --latest-limit=1 \
   --queryformat '%{version}-%{release}.%{arch}' kernel-core)"
-[[ "${kv}" == *.t2.fc44.x86_64 && "${kv}" != *$'\n'* ]] || {
+[[ "${kv}" == *.t2.fc"${VERSION_ID}".x86_64 && "${kv}" != *$'\n'* ]] || {
   echo "Invalid or unavailable COPR T2 kernel: ${kv}" >&2
   exit 1
 }

@@ -23,7 +23,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Check shell syntax
-        run: bash -n files/scripts/install-t2.sh files/scripts/setup-t2.sh files/scripts/verify-t2.sh files/scripts/lib-kernel-devel.sh
+        run: |
+          for script in files/scripts/*.sh build-local.sh clean-build.sh; do
+            bash -n "$script"
+          done
       - name: Test firmware recovery lifecycle
         run: python3 -m unittest discover -s tests -v
   bluebuild:

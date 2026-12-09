@@ -20,9 +20,9 @@
 # version: this is an application, not a kernel module, so it should track
 # upstream on every rebuild the same way the dnf-installed packages do.
 #
-# The download is verified the way apt would: the InRelease index is checked
+# The download is verified the way apt would: the Release index is checked
 # against Anthropic's signing key, the Packages index against the hash in
-# InRelease, and the .deb against the hash in Packages.
+# Release, and the .deb against the hash in Packages.
 
 set -euo pipefail
 
@@ -39,10 +39,9 @@ case "$(uname -m)" in
   *) echo "Claude Desktop: no upstream package for $(uname -m)" >&2; exit 1 ;;
 esac
 
-# gnupg2 verifies the repository signature; bsdtar reads both the outer `ar`
-# container of the .deb and the inner data.tar.xz. Both stay in the image, which
-# is fine -- they are small and generally useful.
-dnf5 install -y gnupg2 bsdtar
+# GnuPG imports the pinned key and verifies the repository signature.
+# bsdtar reads the outer `ar` container and the inner data.tar.xz.
+dnf5 install -y gnupg2 gnupg2-verify bsdtar
 
 WORK="$(mktemp -d)"
 trap 'rm -rf "${WORK}"' EXIT
@@ -64,9 +63,13 @@ if ! gpg --list-keys --with-colons \
   exit 1
 fi
 
-# InRelease is clearsigned: --decrypt both verifies it and writes the payload.
-curl -fsSL "${DIST_BASE}/dists/stable/InRelease" -o "${WORK}/InRelease"
-gpg --quiet --output "${WORK}/Release" --decrypt "${WORK}/InRelease"
+# Upstream publishes Release with a detached Release.gpg signature.
+# Export only the pinned key so another key in key.asc cannot sign the index.
+gpg --export "${KEY_FINGERPRINT}" > "${WORK}/trusted.gpg"
+INDEX_BASE="${DIST_BASE}/dists/stable"
+curl -fsSL "${INDEX_BASE}/Release" -o "${WORK}/Release"
+curl -fsSL "${INDEX_BASE}/Release.gpg" -o "${WORK}/Release.gpg"
+gpgv --keyring "${WORK}/trusted.gpg" "${WORK}/Release.gpg" "${WORK}/Release"
 
 # Pull the expected checksum of our architecture's Packages file out of the
 # SHA256 block (the file also carries MD5Sum/SHA1/SHA512 blocks; the awk range
@@ -83,7 +86,7 @@ if [[ -z "${PACKAGES_SHA256}" ]]; then
   exit 1
 fi
 
-curl -fsSL "${DIST_BASE}/dists/stable/${PACKAGES_PATH}" -o "${WORK}/Packages"
+curl -fsSL "${INDEX_BASE}/${PACKAGES_PATH%/*}/by-hash/SHA256/${PACKAGES_SHA256}" -o "${WORK}/Packages"
 echo "${PACKAGES_SHA256}  ${WORK}/Packages" | sha256sum --check --status
 
 # --- Pick and fetch the newest package --------------------------------------

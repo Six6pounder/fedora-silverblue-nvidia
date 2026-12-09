@@ -7,8 +7,8 @@ These are my personal Fedora Atomic OS images, built using [BlueBuild](https://b
 | COSMIC | [`recipes/recipe.yml`](recipes/recipe.yml) | `fedora-cosmic-nvidia-open` | `ghcr.io/six6pounder/sixpounder-cosmic` |
 | KDE Plasma (Kinoite) | [`recipes/recipe-kde.yml`](recipes/recipe-kde.yml) | `fedora-kinoite-nvidia-open` | `ghcr.io/six6pounder/sixpounder-kde` |
 | GNOME (Silverblue) | [`recipes/recipe-gnome.yml`](recipes/recipe-gnome.yml) | `fedora-silverblue-nvidia-open` | `ghcr.io/six6pounder/sixpounder-gnome` |
-| COSMIC T2 | [`recipes/recipe-cosmic-t2.yml`](recipes/recipe-cosmic-t2.yml) | `fedora-cosmic:44` | `ghcr.io/six6pounder/sixpounder-cosmic-t2` |
-| KDE T2 | [`recipes/recipe-kde-t2.yml`](recipes/recipe-kde-t2.yml) | `fedora-kinoite:44` | `ghcr.io/six6pounder/sixpounder-kde-t2` |
+| COSMIC T2 | [`recipes/recipe-cosmic-t2.yml`](recipes/recipe-cosmic-t2.yml) | `fedora-cosmic:latest` | `ghcr.io/six6pounder/sixpounder-cosmic-t2` |
+| KDE T2 | [`recipes/recipe-kde-t2.yml`](recipes/recipe-kde-t2.yml) | `fedora-kinoite:latest` | `ghcr.io/six6pounder/sixpounder-kde-t2` |
 | GNOME T2 | [`recipes/recipe-gnome-t2.yml`](recipes/recipe-gnome-t2.yml) | `fedora-silverblue:latest` | `ghcr.io/six6pounder/sixpounder-gnome-t2` |
 
 Applications and tooling live in [`recipes/common.yml`](recipes/common.yml), used by all six images. GNOME extensions and Extension Manager live in `recipes/gnome-common.yml`, shared by both GNOME variants. T2 images include `t2-pre.yml` **before** common modules to replace the kernel before compiling VirtualBox/xone, then `t2-post.yml` to configure services and regenerate/verify the initramfs. Hardware configuration is isolated in `files/t2`; NVIDIA images keep their existing kernel and hardware settings.
@@ -44,7 +44,7 @@ The published `latest` tag points to the most recent successful build. Recipes w
 
 ## Intel Macs with T2
 
-The T2 variants target **x86_64 Intel Macs with an Apple T2 chip**, initially the 2019 15-inch MacBook Pro (`MacBookPro15,1` / `MacBookPro15,3`). GNOME T2 follows the current Fedora release from the Silverblue base image. A new Fedora release needs matching T2 packages in COPR before a build can be published. COSMIC T2 and KDE T2 use Fedora 44. All three use signed packages from [sharpenedblade/t2linux COPR](https://copr.fedorainfracloud.org/coprs/sharpenedblade/t2linux/), following the [Fedora T2 guide](https://wiki.t2linux.org/distributions/fedora/installation/). They include the patched kernel, T2 keyboard/trackpad drivers, audio configuration, kernel Touch Bar support and `t2fanrd` fan control. Intel/AMD graphics use the base image's Mesa drivers.
+The T2 variants target **x86_64 Intel Macs with an Apple T2 chip**, initially the 2019 15-inch MacBook Pro (`MacBookPro15,1` / `MacBookPro15,3`). Each variant follows the current Fedora release of its base image. A new Fedora release needs matching T2 packages in COPR before a build can be published. All three use signed packages from [sharpenedblade/t2linux COPR](https://copr.fedorainfracloud.org/coprs/sharpenedblade/t2linux/), following the [Fedora T2 guide](https://wiki.t2linux.org/distributions/fedora/installation/). They include the patched kernel, T2 keyboard/trackpad drivers, audio configuration, kernel Touch Bar support and `t2fanrd` fan control. Intel/AMD graphics use the base image's Mesa drivers.
 
 This is an Atomic **rebase**, not a live ISO installer. Start from a working Fedora Atomic installation. Fedora installed from the T2 project's conventional live ISO is not automatically an Atomic installation. Keep the previous deployment available for rollback. For a fresh install, follow the [T2 pre-install guide](https://wiki.t2linux.org/guides/preinstall/) for Apple's boot settings and prepare Atomic with external keyboard/mouse and Ethernet/tethering as needed; this repository does not yet provide a T2-enabled installer.
 
